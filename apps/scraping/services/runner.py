@@ -21,7 +21,7 @@ django.setup()
 
 from apps.catalog.services.bicycles import process_scraped_bicycles, delete_bicycles, process_scraped_prices
 from apps.scraping.strategies.factory import strategy_factory
-from core.exceptions import CloudflareChallengeError, PriceNotFoundError, ReferenceNotFoundError 
+from core.exceptions import CloudflareChallengeError, ImageNotFoundError, PriceNotFoundError, ReferenceNotFoundError 
 from core.metrics import get_metrics, increment
 from core.logging import log_function
 
@@ -47,11 +47,11 @@ async def run_scraper(start_page, last_page, web=None, delete=False):
     else:
         scraped_prices, strategy = await sync_to_async(get_scraped_prices)(all_product_elements_html, web)
 
-        new_scraped_prices, price_history_updates, current_prices_by_id = await sync_to_async(process_scraped_prices)(scraped_prices, web)
+        new_scraped_prices, price_history_updates, current_prices_by_id, img_url_checks = await sync_to_async(process_scraped_prices)(scraped_prices, web)
 
         new_bicycles = await sync_to_async(prepare_new_bicycles)(new_scraped_prices, web, strategy)
 
-        await sync_to_async(process_scraped_bicycles)(new_bicycles, price_history_updates, current_prices_by_id)
+        await sync_to_async(process_scraped_bicycles)(new_bicycles, price_history_updates, current_prices_by_id, img_url_checks)
 
         if delete:
             await sync_to_async(delete_bicycles)(web)
@@ -99,9 +99,11 @@ def process_product_elements_html(product_elements_html, web, strategy):
                 prices_not_found+=1
                 continue
             
+            _, img_url = strategy.get_product_info(product_element)
+
             seen_references.add(reference)
 
-            scraped_prices.append(ScrapedPrices(reference, current_price, product_element))
+            scraped_prices.append(ScrapedPrices(reference, current_price, product_element, img_url))
 
         if references_not_found > 0 or prices_not_found > 0:
             logger.warning("Data not found", extra={
