@@ -112,6 +112,13 @@ def process_product_elements_html(product_elements_html, web, strategy):
                 "prices_not_found": prices_not_found,
                 })
 
+        if references_not_found > 0 or prices_not_found > 0:
+            logger.warning("Data not found", extra={
+                "event": "data_not_found", 
+                "references_not_found": references_not_found, 
+                "prices_not_found": prices_not_found,
+                })
+
     return scraped_prices
 
 
