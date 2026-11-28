@@ -16,6 +16,3 @@ class InvalidFormError(ScrapingError):
 
 class CloudflareChallengeError(ScrapingError):
     pass
-
-class ImageNotFoundError(NotFoundError):
-    pass

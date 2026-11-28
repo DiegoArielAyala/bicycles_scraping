@@ -21,7 +21,7 @@ django.setup()
 
 from apps.catalog.services.bicycles import process_scraped_bicycles, delete_bicycles, process_scraped_prices
 from apps.scraping.strategies.factory import strategy_factory
-from core.exceptions import CloudflareChallengeError, ImageNotFoundError, PriceNotFoundError, ReferenceNotFoundError 
+from core.exceptions import CloudflareChallengeError, PriceNotFoundError, ReferenceNotFoundError 
 from core.metrics import get_metrics, increment
 from core.logging import log_function
 
