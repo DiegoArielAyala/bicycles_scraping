@@ -349,7 +349,6 @@ CELERY_BEAT_SCHEDULE = {
             "start": 1,
             "end": 20,
             "web": "biking_point",
-            "delete": True,
         }
     }
 }
