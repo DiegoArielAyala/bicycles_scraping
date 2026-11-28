@@ -128,6 +128,9 @@ jobs:
           python -m pip install --upgrade pip 
           pip install -r requirements.txt
       
+      - name: Check production migrations
+        run: python manage.py showmigrations catalog scraping
+
       - name: Apply migrations
         run: python manage.py migrate --noinput
   
