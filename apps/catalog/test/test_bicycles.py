@@ -27,7 +27,7 @@ class TestBicycles(APITestCase):
 
     def test_process_scraped_prices(self):
         self.assertTrue(Bicycle.objects.filter(reference="11111").exists())
-        new_scraped_prices, price_history_updates, current_prices_by_id = process_scraped_prices(self.scraped_prices, "test_web")
+        new_scraped_prices, price_history_updates, current_prices_by_id, img_url_checks = process_scraped_prices(self.scraped_prices, "test_web")
         self.assertEqual(len(new_scraped_prices), 1)
         self.assertEqual(new_scraped_prices[0].reference, "22222")
         self.assertEqual(len(price_history_updates), 1)

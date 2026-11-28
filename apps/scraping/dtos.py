@@ -9,6 +9,7 @@ class ScrapedPrices:
     reference: str
     current_price: Decimal
     product_element: Tag
+    img: str | None = None
 
 @dataclass
 class ScrapedBycicles:

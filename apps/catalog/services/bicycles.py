@@ -20,6 +20,7 @@ def process_scraped_prices(scraped_prices, web):
     bicycles_by_reference, current_prices_by_id = get_bicycles_data_from_db(web)
     new_scraped_prices = []
     price_history_updates = []
+    img_url_checks = []
 
     for scraped_price in scraped_prices:
         if scraped_price.reference not in bicycles_by_reference:
@@ -30,11 +31,15 @@ def process_scraped_prices(scraped_prices, web):
                 "current_price":scraped_price.current_price,
                 "bicycle_id":bicycles_by_reference[scraped_price.reference]["bicycle_id"],
                 })
+            img_url_checks.append({
+                "reference": scraped_price.reference,
+                "img": scraped_price.img,
+            })
     
-    return new_scraped_prices, price_history_updates, current_prices_by_id
+    return new_scraped_prices, price_history_updates, current_prices_by_id, img_url_checks
 
 @log_function
-def process_scraped_bicycles(new_bicycles: list[ScrapedBycicles], price_history_updates, current_prices_by_id):
+def process_scraped_bicycles(new_bicycles: list[ScrapedBycicles], price_history_updates, current_prices_by_id, img_url_checks):
     logger.debug(
         "Process scraped bicycles",
         extra={
@@ -48,6 +53,9 @@ def process_scraped_bicycles(new_bicycles: list[ScrapedBycicles], price_history_
 
     if price_history_updates:
         update_existing_bicycles(price_history_updates, current_prices_by_id)
+    
+    if img_url_checks:
+        check_img_urls(img_url_checks)
 
 
 def update_existing_bicycles(price_history_updates, current_prices_by_id):
@@ -61,7 +69,36 @@ def update_existing_bicycles(price_history_updates, current_prices_by_id):
 
     if price_drops:
         send_price_drop_emails(price_drops)
-        
+
+
+
+
+def check_img_urls(img_url_checks):
+    img_url_by_reference = {}
+    for check in img_url_checks:
+        img_url_by_reference[check["reference"]] = check["img"]
+    
+    references_to_check = [check["reference"] for check in img_url_checks]
+    bicycles = Bicycle.objects.filter(reference__in=references_to_check)
+    
+    bicycles_to_update = []
+
+    for bicycle in bicycles:
+        if bicycle.img != img_url_by_reference[bicycle.reference]:
+            bicycle.img = img_url_by_reference[bicycle.reference]
+            bicycles_to_update.append(bicycle)
+
+    if bicycles_to_update:
+        update_bicycles_img(bicycles_to_update)
+
+def update_bicycles_img(bicycles_to_update):
+    Bicycle.objects.bulk_update(bicycles_to_update, ["img"])
+
+    logger.info("Update bicycles images", extra={
+        "event": "update_bicycles_images",
+        "count": len(bicycles_to_update),
+    })
+
 def create_new_bicycles(new_bicycles):
     with log_context("create_new_bicycles", logger=logger):
         validated_bicycle_forms = []
