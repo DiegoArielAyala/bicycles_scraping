@@ -8,7 +8,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     services:
       postgres:
@@ -49,7 +49,7 @@ jobs:
 
       - name: Install Playwright browsers
         run: playwright install chromium
-        
+
       - name: Check Django configuration
         run: python manage.py check --settings=config.settings_test
       
