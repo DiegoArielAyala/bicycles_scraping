@@ -136,7 +136,7 @@ jobs:
 
       - name: Apply migrations
         run: python manage.py migrate --noinput
-  
+
   deploy_production:
     name: Deploy Production
     needs: migrate_production
