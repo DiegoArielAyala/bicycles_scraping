@@ -131,9 +131,6 @@ jobs:
       - name: Check production migrations
         run: python manage.py showmigrations catalog scraping
 
-      - name: Mark migrations up to 0008 as applied
-        run: python manage.py migrate catalog 0008 --fake
-
       - name: Apply migrations
         run: python manage.py migrate --noinput
 
