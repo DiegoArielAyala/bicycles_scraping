@@ -136,7 +136,7 @@ def prepare_new_bicycles(new_scraped_prices, web, strategy):
         
         bicycle_name, bicycle_img = strategy.get_product_info(new_scraped_price.product_element)
 
-        scraped_product = ScrapedBycicles(new_scraped_price.reference, new_scraped_price.current_price, bicycle_name, web,  bicycle_href, last_seen_at=timezone.localdate(), is_active=True, img=bicycle_img)
+        scraped_product = ScrapedBycicles(new_scraped_price.reference, new_scraped_price.current_price, bicycle_name, web,  bicycle_href, last_seen_at=timezone.localdate(), img=bicycle_img)
 
         scraped_products.append(scraped_product)
 

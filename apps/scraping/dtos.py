@@ -19,5 +19,5 @@ class ScrapedBycicles:
     web: str
     url: str
     last_seen_at: date
-    is_active: bool
+    is_active: bool = True
     img: str | None = None

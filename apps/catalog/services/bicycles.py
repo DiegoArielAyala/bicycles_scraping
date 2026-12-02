@@ -49,7 +49,8 @@ def process_scraped_bicycles(new_bicycles: list[ScrapedBycicles], price_history_
         },
     )
 
-    create_new_bicycles(new_bicycles)
+    if new_bicycles:
+        create_new_bicycles(new_bicycles)
 
     if price_history_updates:
         update_existing_bicycles(price_history_updates, current_prices_by_id)
@@ -69,8 +70,6 @@ def update_existing_bicycles(price_history_updates, current_prices_by_id):
 
     if price_drops:
         send_price_drop_emails(price_drops)
-
-
 
 
 def check_img_urls(img_url_checks):
