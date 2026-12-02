@@ -30,3 +30,5 @@ LOGGING = {
         "level": "DEBUG",
     }
 }
+
+FORMS_URLFIELD_ASSUME_HTTPS = True
